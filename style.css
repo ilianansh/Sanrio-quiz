@@ -1,0 +1,797 @@
+/* =========================================================
+   QUIZZ SANRIO — style.css
+   1. Variables   2. Base   3. Fond animé   4. Écrans et composants
+   5. Questions   6. Chargement   7. Accueil (logo et personnages)
+   8. Résultat   9. Partage   10. Responsive   11. Accessibilité
+   ========================================================= */
+
+
+/* ---------- 1. Variables ---------- */
+:root {
+  --rose: #F4A9C6;
+  --rose-clair: #FCE8F0;
+  --rose-fonce: #D16B94;
+  --rose-survol: #FAD3E3;   /* teinte de survol : intermédiaire, à valider */
+  --creme: #FFF9F0;
+  --lavande: #DCCDF5;
+  --bleu: #C8E5F5;
+  --menthe: #CDE8D8;
+  --beurre: #F8E6A3;
+  --texte: #514653;
+  --blanc: #FFFFFF;
+  --gris: #9A8F99;
+
+  --police-titre: "Fredoka", "Trebuchet MS", sans-serif;
+  --police-texte: "Nunito", "Segoe UI", sans-serif;
+
+  --ombre: 0 8px 24px rgba(81, 70, 83, 0.12);
+  --rayon-plein: 999px;
+}
+
+
+/* ---------- 2. Base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  background: var(--creme);
+  color: var(--texte);
+  font-family: var(--police-texte);
+  font-size: 16px;
+  line-height: 1.5;
+  overflow-x: hidden;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+
+/* ---------- 3. Fond animé ---------- */
+.bulles {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.bulle {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0.5;
+  animation: flotter var(--duree, 6s) ease-in-out var(--delai, 0s) infinite alternate;
+}
+
+@keyframes flotter {
+  from { transform: translate(0, 0); }
+  to   { transform: translate(var(--dx, 40px), var(--dy, -40px)); }
+}
+
+.app {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 24px;
+}
+
+
+/* ---------- 4. Écrans et composants ---------- */
+.ecran {
+  width: 100%;
+  max-width: 640px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  text-align: center;
+  animation: apparition 0.45s ease;
+}
+
+@keyframes apparition {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: none; }
+}
+
+.titre,
+.question,
+.nom,
+.pourcentage,
+.signature,
+.stats-titre,
+.modal-titre {
+  font-family: var(--police-titre);
+  font-weight: 700;
+}
+
+.titre {
+  font-size: clamp(30px, 5vw, 44px);
+  line-height: 1.15;
+}
+
+.sous-titre {
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+.indice {
+  font-size: 14px;
+  color: var(--gris);
+}
+
+.bouton {
+  font-family: var(--police-texte);
+  font-weight: 700;
+  font-size: 17px;
+  line-height: 1.2;
+  padding: 14px 36px;
+  border: 2px solid transparent;
+  border-radius: var(--rayon-plein);
+  color: var(--texte);
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.bouton:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--ombre);
+}
+
+.bouton--principal { background: var(--rose); }
+.bouton--lavande   { background: var(--lavande); }
+.bouton--contour   { background: transparent; border-color: var(--rose); }
+
+.formulaire-pseudo {
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.champ {
+  width: 100%;
+  padding: 16px 24px;
+  font: inherit;
+  font-size: 17px;
+  text-align: center;
+  color: var(--texte);
+  background: var(--blanc);
+  border: 2px solid var(--rose);
+  border-radius: var(--rayon-plein);
+}
+
+.champ::placeholder {
+  color: var(--gris);
+}
+
+.erreur {
+  min-height: 22px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--rose-fonce);
+}
+
+.bouton:focus-visible,
+.champ:focus-visible,
+.reponse:focus-visible,
+.fleche:focus-visible,
+.modal-fermer:focus-visible,
+.partage-option:focus-visible {
+  outline: 3px solid var(--bleu);
+  outline-offset: 3px;
+}
+
+
+/* ---------- 5. Questions ---------- */
+.ecran--quiz {
+  gap: 28px;
+}
+
+.bloc-question {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+.bloc-question.anime {
+  animation: apparition 0.35s ease;
+}
+
+.compteur {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.progression {
+  width: 100%;
+  max-width: 560px;
+  height: 14px;
+  background: var(--rose-clair);
+  border-radius: 7px;
+  overflow: hidden;
+}
+
+.progression span {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--rose);
+  border-radius: 7px;
+  transition: width 0.4s ease;
+}
+
+.question {
+  max-width: 600px;
+  font-size: clamp(26px, 4vw, 40px);
+  line-height: 1.2;
+}
+
+.reponses {
+  width: 100%;
+  max-width: 560px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Réponse normale */
+.reponse {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 24px;
+  font: inherit;
+  font-size: 17px;
+  line-height: 1.35;
+  text-align: left;
+  color: var(--texte);
+  background: var(--rose-clair);
+  border: 2px solid var(--rose);
+  border-radius: var(--rayon-plein);
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+/* Survol */
+.reponse:hover {
+  background: var(--rose-survol);
+  transform: translateX(4px);
+}
+
+/* Sélectionnée */
+.reponse.selectionnee {
+  background: var(--rose);
+  border-color: var(--rose-fonce);
+  font-weight: 700;
+  box-shadow: 0 4px 14px rgba(209, 107, 148, 0.3);
+}
+
+.reponse.selectionnee::after {
+  content: "✓";
+  margin-left: auto;
+  font-weight: 800;
+  font-size: 18px;
+}
+
+.reponse-lettre {
+  min-width: 18px;
+  font-weight: 800;
+}
+
+/* Flèches : grandes zones cliquables */
+.navigation {
+  width: 100%;
+  max-width: 560px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.fleche {
+  width: 72px;
+  height: 72px;
+  display: grid;
+  place-items: center;
+  color: var(--rose-fonce);
+  background: var(--blanc);
+  border: 2px solid var(--rose);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.15s ease, opacity 0.2s ease;
+}
+
+.fleche svg {
+  width: 30px;
+  height: 30px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.fleche:hover:not(:disabled) {
+  background: var(--rose-clair);
+  transform: scale(1.06);
+}
+
+.fleche:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+
+/* ---------- 6. Chargement ---------- */
+.spinner {
+  width: 64px;
+  height: 64px;
+  border: 6px solid var(--rose-clair);
+  border-top-color: var(--rose);
+  border-radius: 50%;
+  animation: tourner 1s linear infinite;
+}
+
+@keyframes tourner {
+  to { transform: rotate(360deg); }
+}
+
+
+/* ---------- 7. Accueil : logo et personnages ---------- */
+.logo {
+  display: block;
+  width: clamp(200px, 30vw, 300px);
+  height: auto;
+  margin-bottom: 4px;
+}
+
+/* Laisse la place à la rangée de personnages en bas de l'accueil */
+#ecran-accueil {
+  padding-bottom: 130px;
+}
+
+.personnages-bas {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 0 clamp(8px, 2vw, 28px);
+  pointer-events: none; /* seul chaque personnage réagit à la souris */
+}
+
+.perso {
+  display: block;
+  width: clamp(36px, 5.5vw, 80px);
+  aspect-ratio: 1 / 1;
+  pointer-events: auto;
+  transform-origin: bottom center;
+  animation: saut 1.8s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 0.18s);
+}
+
+.perso img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+/* Au survol, le personnage saute plus vite */
+.perso:hover {
+  animation-duration: 0.45s;
+}
+
+@keyframes saut {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-14px); }
+}
+
+
+/* ---------- 8. Résultat ---------- */
+.ecran--resultat {
+  max-width: 1100px;
+}
+
+.resultat {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 56px;
+  align-items: start;
+  text-align: left;
+}
+
+.carte-personnage {
+  position: sticky;
+  top: 32px;
+  width: 100%;
+  max-width: 460px;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  background: var(--lavande);
+  border-radius: 40px;
+  box-shadow: var(--ombre);
+}
+
+.illustration {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.etiquette {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--rose-fonce);
+}
+
+.nom {
+  font-size: clamp(48px, 7vw, 84px);
+  line-height: 1.05;
+  margin-top: 4px;
+}
+
+.ligne-score {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.pourcentage {
+  font-size: 56px;
+  line-height: 1;
+  color: var(--rose-fonce);
+}
+
+.badge {
+  padding: 8px 18px;
+  font-size: 15px;
+  font-weight: 700;
+  background: var(--menthe);
+  border-radius: var(--rayon-plein);
+}
+
+.texte {
+  margin-top: 20px;
+  font-size: 19px;
+  line-height: 1.6;
+}
+
+.stats {
+  margin-top: 24px;
+  padding: 24px 28px;
+  background: var(--blanc);
+  border-radius: 32px;
+  box-shadow: var(--ombre);
+}
+
+.stats-titre {
+  font-size: 18px;
+  margin-bottom: 14px;
+}
+
+.liste-stats {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ligne-stat {
+  display: grid;
+  grid-template-columns: 130px 1fr 52px;
+  align-items: center;
+  gap: 16px;
+  font-size: 16px;
+}
+
+.stat-nom {
+  font-weight: 600;
+}
+
+.stat-piste {
+  height: 12px;
+  background: var(--rose-clair);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.stat-barre {
+  display: block;
+  height: 100%;
+  background: var(--lavande);
+  border-radius: 6px;
+  transition: width 0.8s ease;
+}
+
+.stat-barre--principale {
+  background: var(--rose);
+}
+
+.stat-pct {
+  text-align: right;
+  font-weight: 700;
+}
+
+.actions {
+  margin-top: 28px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.signature {
+  margin-top: 28px;
+  font-size: 30px;
+  color: var(--rose-fonce);
+}
+
+
+/* ---------- 9. Partage (fenêtre façon Spotify) ---------- */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.modal-fond {
+  position: absolute;
+  inset: 0;
+  background: rgba(81, 70, 83, 0.45);
+  animation: fondu 0.25s ease;
+}
+
+.modal-panneau {
+  position: relative;
+  width: 100%;
+  max-width: 460px;
+  max-height: 92vh;
+  overflow-y: auto;
+  padding: 16px 24px 28px;
+  text-align: center;
+  background: var(--creme);
+  border-radius: 28px 28px 0 0;
+  box-shadow: 0 -10px 40px rgba(81, 70, 83, 0.25);
+  animation: monter 0.35s ease;
+}
+
+@keyframes fondu {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes monter {
+  from { transform: translateY(100%); }
+  to   { transform: none; }
+}
+
+.modal-poignee {
+  width: 48px;
+  height: 5px;
+  margin: 0 auto 12px;
+  background: var(--rose);
+  border-radius: 3px;
+}
+
+.modal-fermer {
+  position: absolute;
+  top: 14px;
+  right: 18px;
+  width: 40px;
+  height: 40px;
+  font-size: 26px;
+  line-height: 1;
+  color: var(--texte);
+  background: var(--blanc);
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.modal-titre {
+  font-size: 26px;
+  margin-bottom: 16px;
+}
+
+.apercu img {
+  width: 100%;
+  max-height: 52vh;
+  object-fit: contain;
+  border-radius: 20px;
+  box-shadow: var(--ombre);
+}
+
+.partage-grille {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.partage-option {
+  font-family: var(--police-texte);
+  font-weight: 700;
+  font-size: 16px;
+  padding: 16px 12px;
+  border: 2px solid transparent;
+  border-radius: 20px;
+  background: var(--rose);
+  color: var(--texte);
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+.partage-option:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--ombre);
+}
+
+.partage-option--large {
+  grid-column: 1 / -1;
+  font-size: 18px;
+  padding: 18px 12px;
+}
+
+.partage-option--discret {
+  background: var(--blanc);
+  border-color: var(--rose);
+}
+
+.message-partage {
+  min-height: 22px;
+  margin-top: 12px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--rose-fonce);
+}
+
+
+/* ---------- 10. Responsive ---------- */
+@media (min-width: 700px) {
+  .modal {
+    align-items: center;
+  }
+
+  .modal-panneau {
+    border-radius: 28px;
+    animation: apparition 0.35s ease;
+  }
+}
+
+@media (max-width: 860px) {
+  .resultat {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .carte-personnage {
+    position: static;
+    max-width: 340px;
+    margin: 0 auto;
+  }
+
+  .resultat-texte {
+    text-align: center;
+  }
+
+  .ligne-score,
+  .actions {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 600px) {
+  .app {
+    padding: 28px 16px;
+  }
+
+  .ecran {
+    gap: 20px;
+  }
+
+  .ecran--quiz {
+    gap: 22px;
+  }
+
+  .bloc-question {
+    gap: 18px;
+  }
+
+  .question {
+    font-size: 26px;
+  }
+
+  .reponse {
+    padding: 14px 18px;
+    font-size: 16px;
+  }
+
+  .fleche {
+    width: 64px;
+    height: 64px;
+  }
+
+  .fleche svg {
+    width: 26px;
+    height: 26px;
+  }
+
+  .actions {
+    width: 100%;
+    flex-direction: column;
+  }
+
+  .actions .bouton {
+    width: 100%;
+  }
+
+  .partage-grille {
+    grid-template-columns: 1fr;
+  }
+
+  .ligne-stat {
+    grid-template-columns: 96px 1fr 44px;
+    gap: 10px;
+    font-size: 14px;
+  }
+
+  .stats {
+    padding: 20px;
+  }
+
+  .signature {
+    font-size: 24px;
+  }
+
+  .pourcentage {
+    font-size: 44px;
+  }
+}
+
+
+/* ---------- 11. Accessibilité ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quizz Sanrio — Quel personnage es-tu ?</title>
+  <meta name="description" content="Réponds à quelques questions et découvre le personnage Sanrio qui te ressemble.">
+  <link rel="icon" href="data:,">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Cercles de couleur du fond, animés et générés par script.js -->
+  <div class="bulles" aria-hidden="true"></div>
+
+  <main class="app">
+
+    <!-- 1. Accueil : logo, titre et saisie du pseudo -->
+    <section id="ecran-accueil" class="ecran" aria-labelledby="titre-accueil">
+      <img class="logo" src="logo-sanrio.png" alt="Sanrio">
+      <h1 id="titre-accueil" class="titre">Quel personnage Sanrio es-tu ?</h1>
+      <p class="sous-titre">Réponds à quelques questions et découvre ton personnage.</p>
+
+      <form id="form-pseudo" class="formulaire-pseudo" autocomplete="off">
+        <label for="pseudo" class="sr-only">Ton pseudo</label>
+        <input id="pseudo" class="champ" type="text" maxlength="20" placeholder="ton pseudo">
+        <p id="erreur-pseudo" class="erreur" role="alert"></p>
+        <button class="bouton bouton--principal" type="submit">Commencer</button>
+      </form>
+    </section>
+
+    <!-- 2. Transition après le pseudo -->
+    <section id="ecran-ok" class="ecran" hidden>
+      <h2 id="titre-ok" class="titre">Ok, c’est parti !</h2>
+      <p class="sous-titre">Une question après l’autre, prends ton temps.</p>
+      <p class="indice">Clique n’importe où pour commencer.</p>
+    </section>
+
+    <!-- 3. Questions -->
+    <section id="ecran-quiz" class="ecran ecran--quiz" hidden aria-label="Questionnaire">
+      <div id="bloc-question" class="bloc-question">
+        <p id="compteur" class="compteur" aria-live="polite"></p>
+
+        <div class="progression" role="progressbar" aria-valuemin="1" aria-valuemax="14" aria-valuenow="1">
+          <span id="progression-barre"></span>
+        </div>
+
+        <h2 id="question" class="question"></h2>
+
+        <div id="reponses" class="reponses" role="radiogroup" aria-labelledby="question"></div>
+      </div>
+
+      <nav class="navigation" aria-label="Changer de question">
+        <button id="precedent" class="fleche" type="button" aria-label="Question précédente">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg>
+        </button>
+        <button id="suivant" class="fleche" type="button" aria-label="Question suivante">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </nav>
+    </section>
+
+    <!-- 4. Chargement avant le résultat -->
+    <section id="ecran-chargement" class="ecran" hidden>
+      <div class="spinner" aria-hidden="true"></div>
+      <p class="sous-titre">Ton personnage se révèle…</p>
+    </section>
+
+    <!-- 5. Résultat -->
+    <section id="ecran-resultat" class="ecran ecran--resultat" hidden aria-labelledby="nom-personnage">
+      <div class="resultat">
+
+        <div class="carte-personnage">
+          <img id="illustration" class="illustration" src="" alt="">
+        </div>
+
+        <div class="resultat-texte">
+          <p class="etiquette">Ton personnage</p>
+          <h2 id="nom-personnage" class="nom"></h2>
+
+          <div class="ligne-score">
+            <span id="pourcentage" class="pourcentage"></span>
+            <span class="badge">Meilleure correspondance</span>
+          </div>
+
+          <p id="texte-personnage" class="texte"></p>
+
+          <div class="stats">
+            <h3 class="stats-titre">Tes correspondances</h3>
+            <ul id="liste-stats" class="liste-stats"></ul>
+          </div>
+
+          <div class="actions">
+            <button id="btn-partager" class="bouton bouton--principal" type="button">Partager</button>
+            <button id="btn-telecharger" class="bouton bouton--lavande" type="button">Télécharger ma carte</button>
+            <button id="btn-recommencer" class="bouton bouton--contour" type="button">Recommencer</button>
+          </div>
+
+          <p class="signature">Your identity, your way.</p>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Rangée de personnages en bas de l'accueil : même taille, animés -->
+  <div id="personnages-bas" class="personnages-bas" aria-hidden="true">
+    <span class="perso" style="--i:0"><img src="kuromi.png" alt=""></span>
+    <span class="perso" style="--i:1"><img src="pompompurin.png" alt=""></span>
+    <span class="perso" style="--i:2"><img src="badtz-maru.png" alt=""></span>
+    <span class="perso" style="--i:3"><img src="hellokitty.png" alt=""></span>
+    <span class="perso" style="--i:4"><img src="keroppi.png" alt=""></span>
+    <span class="perso" style="--i:5"><img src="cinnamonroll.png" alt=""></span>
+    <span class="perso" style="--i:6"><img src="pochacco.png" alt=""></span>
+    <span class="perso" style="--i:7"><img src="mymelody.png" alt=""></span>
+  </div>
+
+  <!-- Fenêtre de partage, façon Spotify -->
+  <div id="modal-carte" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="titre-modal">
+    <div class="modal-fond" data-fermer></div>
+    <div class="modal-panneau">
+      <div class="modal-poignee" aria-hidden="true"></div>
+      <button class="modal-fermer" type="button" data-fermer aria-label="Fermer">×</button>
+      <h2 id="titre-modal" class="modal-titre">Partager ta carte</h2>
+
+      <div class="apercu">
+        <img id="apercu-carte" alt="Aperçu de ta carte à partager">
+      </div>
+
+      <!-- Mobile : feuille de partage native (Instagram, Stories, autres apps) -->
+      <div id="actions-mobile" class="partage-grille" hidden>
+        <button id="partager-story" class="partage-option partage-option--large" type="button">Partager sur Instagram</button>
+        <button id="enregistrer-mobile" class="partage-option partage-option--discret" type="button">Enregistrer</button>
+      </div>
+
+      <!-- Ordinateur : partage du lien -->
+      <div id="actions-desktop" class="partage-grille" hidden>
+        <button id="partager-lien" class="partage-option partage-option--large" type="button">Partager le lien</button>
+        <button id="modal-telecharger" class="partage-option partage-option--discret" type="button">Télécharger l’image</button>
+      </div>
+
+      <p id="message-partage" class="message-partage" role="status"></p>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
